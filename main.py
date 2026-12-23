@@ -12,6 +12,7 @@ import torch
 from PIL import Image
 
 from crops import crop_boxes, letterbox_square
+from reject import REJECT_GAP, clauses, part_gap
 
 DEFAULT_MODEL, DEFAULT_PRETRAINED = "ViT-B-16-quickgelu", "openai"
 # Checkpoint 2 pipeline. "baseline" = Checkpoint 1 behaviour (one centre-cropped vector per frame).
@@ -180,6 +181,7 @@ def ranked(fs, fc, frames, topk, min_gap):
 
 def cmd_search(a):
     idx, meta, E, k = load_index(a.index)
+    vids = np.array([f["video_id"] for f in meta["frames"]])
     device = pick_device()
     model, _, tok = load_model(meta["model"], meta["pretrained"], device)
     queries = json.loads(Path(a.queries).read_text())
@@ -190,20 +192,32 @@ def cmd_search(a):
         t = embed_text(model, tok, device, [q["text"]])[0]
         fs, _ = frame_scores(E, k, t, a.agg)
         j = int(fs.argmax())  # single strongest frame
+        rejected = False
+        if a.reject == "on":
+            parts = clauses(q["text"])
+            if parts:  # every part of the query must be best matched inside the video that won
+                cs = embed_text(model, tok, device, ["a photo of " + c for c in parts])
+                gap, _ = part_gap([frame_scores(E, k, c, a.agg)[0] for c in cs], vids, vids[j])
+                rejected = gap > a.reject_gap
         lat.append((time.perf_counter() - t0) * 1000)
         fr = meta["frames"][j]
-        answers.append({"id": q["id"], "status": "FOUND", "video_id": fr["video_id"],
-                        "time_s": fr["time_s"], "score": round(float(fs[j]), 4)})
+        if rejected:
+            answers.append({"id": q["id"], "status": "NOT_FOUND"})
+        else:
+            answers.append({"id": q["id"], "status": "FOUND", "video_id": fr["video_id"],
+                            "time_s": fr["time_s"], "score": round(float(fs[j]), 4)})
     Path(a.out).write_text(json.dumps(answers, indent=2))
     try:
         (idx / "search_stats.json").write_text(json.dumps({
-            "queries": len(queries), "device": device,
+            "queries": len(queries), "device": device, "reject": a.reject,
+            "not_found": sum(x["status"] == "NOT_FOUND" for x in answers),
             "warm_latency_ms_mean": round(float(np.mean(lat)), 2),
             "warm_latency_ms_max": round(float(np.max(lat)), 2),
             "peak_rss_mb": peak_rss_mb()}, indent=2))
     except OSError:
         pass
-    print(f"wrote {a.out}; mean warm latency {np.mean(lat):.1f} ms/query")
+    print(f"wrote {a.out}; {sum(x['status'] == 'NOT_FOUND' for x in answers)} NOT_FOUND; "
+          f"mean warm latency {np.mean(lat):.1f} ms/query")
 
 
 def cmd_rank(a):
@@ -329,6 +343,8 @@ def main():
     s.add_argument("--queries", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--agg", choices=["max", "full"], default="max")
+    s.add_argument("--reject", choices=["on", "off"], default="on", help="NOT_FOUND rule (Checkpoint 3)")
+    s.add_argument("--reject_gap", type=float, default=REJECT_GAP)
     s.set_defaults(fn=cmd_search)
 
     r = sub.add_parser("rank")
