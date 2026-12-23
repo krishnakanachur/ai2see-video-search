@@ -6,3 +6,5 @@ index/
 __pycache__/
 .env
 index_*/
+.pytest_cache/
+.DS_Store

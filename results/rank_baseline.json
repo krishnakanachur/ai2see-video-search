@@ -1,0 +1,535 @@
+[
+  {
+    "id": "Q01",
+    "text": "Find the indoor waiting area with several rows of benches.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "time_s": 57.5,
+        "score": 0.2881,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "time_s": 18.5,
+        "score": 0.285,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "time_s": 20.5,
+        "score": 0.2838,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "time_s": 15.5,
+        "score": 0.2835,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "time_s": 43.5,
+        "score": 0.2833,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "text": "Show a large white bus passing through the foreground of a parking lot.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "time_s": 19.0,
+        "score": 0.2938,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "time_s": 16.5,
+        "score": 0.28,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "time_s": 21.0,
+        "score": 0.2696,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "time_s": 14.5,
+        "score": 0.2607,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "time_s": 56.0,
+        "score": 0.2454,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q03",
+    "text": "Find someone riding a bicycle between parked cars.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "time_s": 34.0,
+        "score": 0.2856,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "time_s": 57.0,
+        "score": 0.2566,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "time_s": 32.0,
+        "score": 0.2524,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "time_s": 55.0,
+        "score": 0.2498,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "time_s": 51.5,
+        "score": 0.2484,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "text": "Find a person seated on a pink or red bench near a window.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "time_s": 57.5,
+        "score": 0.2632,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "time_s": 18.5,
+        "score": 0.2527,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "time_s": 59.5,
+        "score": 0.2526,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "time_s": 1.5,
+        "score": 0.2508,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "time_s": 21.0,
+        "score": 0.2506,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "time_s": 56.0,
+        "score": 0.2369,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "time_s": 34.0,
+        "score": 0.224,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "time_s": 52.0,
+        "score": 0.2205,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "time_s": 54.0,
+        "score": 0.2102,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "time_s": 49.5,
+        "score": 0.2049,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q06",
+    "text": "Find a camouflage-pattern backpack resting on a black bench.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "time_s": 1.5,
+        "score": 0.2582,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "time_s": 59.0,
+        "score": 0.2537,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "time_s": 57.0,
+        "score": 0.2519,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "time_s": 19.5,
+        "score": 0.2517,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "time_s": 48.5,
+        "score": 0.2495,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q07",
+    "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "time_s": 49.0,
+        "score": 0.2421,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "time_s": 2.0,
+        "score": 0.2418,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "time_s": 0.0,
+        "score": 0.241,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "time_s": 6.0,
+        "score": 0.2408,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "time_s": 57.0,
+        "score": 0.2405,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q08",
+    "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "time_s": 11.0,
+        "score": 0.2621,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V4",
+        "time_s": 55.0,
+        "score": 0.2536,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V4",
+        "time_s": 30.0,
+        "score": 0.2532,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "time_s": 24.0,
+        "score": 0.2522,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V4",
+        "time_s": 8.0,
+        "score": 0.2505,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q09",
+    "text": "Find the orange snack packets on a folding table near lockers.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "time_s": 52.5,
+        "score": 0.2998,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V4",
+        "time_s": 55.5,
+        "score": 0.2949,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V4",
+        "time_s": 57.5,
+        "score": 0.29,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "time_s": 1.0,
+        "score": 0.2893,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V4",
+        "time_s": 24.0,
+        "score": 0.2881,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q10",
+    "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V3",
+        "time_s": 9.0,
+        "score": 0.296,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V3",
+        "time_s": 1.0,
+        "score": 0.2952,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V3",
+        "time_s": 4.5,
+        "score": 0.2945,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V3",
+        "time_s": 11.0,
+        "score": 0.2929,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V3",
+        "time_s": 7.0,
+        "score": 0.2929,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q11",
+    "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "time_s": 27.5,
+        "score": 0.2609,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "time_s": 1.5,
+        "score": 0.2551,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "time_s": 59.5,
+        "score": 0.2542,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "time_s": 34.0,
+        "score": 0.2539,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "time_s": 48.5,
+        "score": 0.2525,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q12",
+    "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V3",
+        "time_s": 0.5,
+        "score": 0.2759,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V3",
+        "time_s": 55.0,
+        "score": 0.2758,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V3",
+        "time_s": 19.0,
+        "score": 0.2732,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V3",
+        "time_s": 40.0,
+        "score": 0.2726,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V3",
+        "time_s": 59.0,
+        "score": 0.2718,
+        "crop": 0
+      }
+    ]
+  },
+  {
+    "id": "Q13",
+    "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+    "ranked": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "time_s": 25.0,
+        "score": 0.3006,
+        "crop": 0
+      },
+      {
+        "rank": 2,
+        "video_id": "V4",
+        "time_s": 16.5,
+        "score": 0.2987,
+        "crop": 0
+      },
+      {
+        "rank": 3,
+        "video_id": "V4",
+        "time_s": 54.0,
+        "score": 0.2985,
+        "crop": 0
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "time_s": 11.0,
+        "score": 0.2944,
+        "crop": 0
+      },
+      {
+        "rank": 5,
+        "video_id": "V4",
+        "time_s": 39.0,
+        "score": 0.293,
+        "crop": 0
+      }
+    ]
+  }
+]

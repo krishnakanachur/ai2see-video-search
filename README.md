@@ -71,3 +71,99 @@ CLIP (Radford et al., 2021) and the open_clip library; OpenCV; NumPy; PyTorch.
 Video clips from MEVA (Kitware / IARPA, CC BY 4.0), see CREDIT.txt. The code
 was written with Claude as a coding assistant, and I checked it by running it
 and comparing results with the footage.
+
+## Checkpoint 2: small objects and interactions
+
+### What changed in the setup
+V3 and V4 were added, plus queries Q06 to Q13. All 13 queries are in `queries_all.json` and are searched across all four videos together.
+The Checkpoint 1 code is tagged `stage1-baseline`, and `--mode baseline` reproduces it exactly
+(I checked: the saved baseline answers and the new baseline-mode answers are identical, `diff` prints nothing).
+I ran the frozen baseline on the new queries before changing any code; results are in `results/baseline_*`.
+
+### The miss
+Q08 ("silver drink dispensers on a table near the gym bleachers") was wrong in the baseline.
+Its top 5 were all V4 hallway frames (scores 0.2505 to 0.2621). The first V3 gym frame was at rank 20
+(V3 @ 46.5 s, score 0.2403), even though the dispensers sit on the white table in V3 for the whole clip.
+I found them myself in the original footage: two tall black-and-silver containers with stacks of cups,
+on a folding table at the left-middle of the V3 frame, about a tenth of the frame height or less.
+
+### My explanation before the experiment
+I thought the dispensers were simply too small. CLIP shrinks the central square of the frame to 224 px,
+which would leave them about 20 px tall, so the frame vector would mostly say "table with food and drinks",
+which the V4 hallway matches better.
+
+### My prediction before the experiment
+Multi-crop (a padded whole frame plus a 3x2 grid of overlapping tiles; a frame's score is its best crop)
+magnifies small objects by about 1.35x. I predicted the best V3 frame would gain about 0.01 to 0.02 and move
+from rank 20 to rank 10 or better, with top 3 uncertain because V4 frames also gain from the tiles.
+
+### The change
+Each sampled frame now produces 7 vectors: the whole frame padded to a square (nothing is cropped away),
+plus six overlapping tiles, each padded to a square. The frame score is its best crop.
+The two graded commands and their output format are unchanged. Extra commands for evidence only:
+`rank` (top-k frames per query), `compare` (before/after pictures) and `eval` (hit@k and MRR against my own labels).
+
+### Results
+| | Baseline | Multi-crop |
+|---|---|---|
+| Q08: rank of first V3 frame | 20 | 1 |
+| Q08: best V3 score | 0.2403 | 0.2851 |
+| hit@1 (13 labelled queries) | 0.923 | 1.000 |
+| hit@3 | 0.923 | 1.000 |
+| MRR (a miss outside the top 5 counts as 0) | 0.923 | 1.000 |
+
+Before/after pictures: `results/compare/Q08.jpg` (top row baseline, bottom row multi-crop).
+The winning crop for Q08 was crop 4, the bottom-left tile, which contains the table.
+My prediction had the right direction but was too small: the rank went from 20 to 1, not to 10.
+
+### What the ablation showed (after the experiment)
+Using only the padded whole frame (`--agg full`, no tiles) already fixes Q08 (rank 1, score 0.2557).
+So my explanation was wrong: the size of the dispensers was not what mattered. The likely cause is that
+the red bleachers named in the query run along the left edge of the frame, and the Checkpoint 1
+centre crop (the middle 56% of the width) cut most of them off. That fits the result, but I did not
+isolate it any further.
+The padded whole frame alone is not enough. I checked 6 of its 13 answers by eye: Q05, Q07, Q08 and Q09
+are right, but Q06, Q11 and Q13 are wrong (Q11 even moves to the wrong video). Those are detail queries
+(a camouflage backpack, green shoes and a high bun, someone getting up from a chair).
+The padded whole frame squeezes 1920 px into 224 px (scale 0.117, against 0.207 for the Checkpoint 1
+centre crop and about 0.28 for a tile), so lost detail is a likely reason. I did not test that directly,
+and Q07 (the small hydrant) stayed right, so it does not hold for every small object.
+
+| | Checkpoint 1 centre crop | Padded whole frame only | Padded + tiles (default) |
+|---|---|---|---|
+| Q08 | wrong (rank 20) | right | right |
+| Q06, Q11, Q13 | right | wrong | right |
+| Vectors per frame | 1 | 1 | 7 |
+
+Summary: padding fixes lost context, tiles fix lost detail, and the default keeps both.
+
+### Regressions on earlier queries
+None found. For the other 12 queries the top-1 frame was correct both before and after, checked by eye
+against the original footage. All twelve answers moved to a different second, but stayed in the same video
+and stayed correct.
+
+### Cost
+| | Baseline | Multi-crop |
+|---|---|---|
+| Vectors | 480 | 3,360 |
+| Index size | 1,000,525 bytes | 6,898,766 bytes (6.9x) |
+| Indexing time (CPU) | 38.49 s | 200.33 s (5.2x) |
+| Peak memory | 1,326.6 MB | 1,180.5 MB (no measurable increase) |
+| Warm search latency | 25.0 ms/query | 21.9 ms/query (search is one matrix multiply; the difference is noise) |
+
+### Test
+`tests/test_crops.py` covers the failure I investigated, content lost by the centre crop. It checks that an object
+near the left edge is outside the Checkpoint 1 centre crop but inside some tile, that the tiles cover every
+pixel, that a tile magnifies more than 2x compared with the whole-frame crop, and that padding keeps the full width.
+Run it with `python -m pytest -q tests` (4 tests pass). It tests the crop geometry, not CLIP's scores.
+
+### Limits and honesty notes
+- Raw scores are not comparable between the two pipelines. A max over 7 crops raises almost every score
+  (for example Q06's unchanged frame went from 0.2582 to 0.3056), so I compare ranks, not scores.
+- Only Q08 is an informative label. For the other 12 queries I checked by eye that the returned frame was
+  correct in both pipelines, so their labels (a 2 s window around each frame) only show "no regression", not accuracy.
+- The top 3 Q08 frames are near-identical gym frames (0.285, 0.285, 0.284), so the exact second is not meaningful.
+- I checked 6 of the 13 answers of the padded-frame-only arm, not all of them.
+- A finer grid (4x3) for tiny objects was not tried.
+- `--agg full` on the multi-crop index is only a quick ablation. I did not build a separate one-vector-per-frame
+  padded index.

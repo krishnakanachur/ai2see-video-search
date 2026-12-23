@@ -1,0 +1,7 @@
+{
+  "queries": 13,
+  "device": "cpu",
+  "warm_latency_ms_mean": 21.91,
+  "warm_latency_ms_max": 24.47,
+  "peak_rss_mb": 1243.5
+}

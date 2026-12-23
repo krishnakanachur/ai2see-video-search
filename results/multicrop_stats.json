@@ -1,0 +1,13 @@
+{
+  "model": "ViT-B-16-quickgelu",
+  "weights": "openai",
+  "device": "cpu",
+  "mode": "multicrop",
+  "torch": "2.16.0",
+  "frames_processed": 480,
+  "crops_per_frame": 7,
+  "vectors": 3360,
+  "index_size_bytes": 6898766,
+  "indexing_seconds": 200.33,
+  "peak_rss_mb": 1180.5
+}

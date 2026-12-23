@@ -18,3 +18,20 @@ shows a walking pedestrian (V2 at 56.0 s). I kept the new model. I then re-ran Q
 without its "after ... are gone" part and the answer moved only one second, so I
 concluded CLIP is not using the order wording and I will handle order separately
 in a later checkpoint.
+
+## Checkpoint 2
+
+**Instruction:** I picked Q08 as my miss after seeing the wrong hallway frame on the baseline contact sheet.
+I then found the real dispensers in V3 myself and asked Claude to write a multi-crop change
+(padded whole frame plus tiles), plus commands to compare the same ranked frames before and after.
+Claude wrote the code and the first draft of the explanation.
+
+**Check:** I froze the baseline and ran it on the new queries first, then confirmed that the refactored code in
+baseline mode gave identical answers. I located the dispensers in the original footage, ran `rank` before and after
+(rank 20 to rank 1), and checked all 13 top frames against the videos by eye. I also ran an ablation
+(`--agg full`) and checked 6 of its answers. It showed my first explanation (small objects) was wrong:
+padding alone fixed Q08, and the likely cause is the bleachers being cropped out at the left edge.
+
+**Decision:** Keep multi-crop as the default. Padding alone fixes Q08 but breaks Q06, Q11 and Q13, so the tiles
+are needed. It costs about 7x index size and 5x indexing time, with no extra memory I could measure.
+I rewrote the cause in the README and kept my original prediction visible, marked as wrong.
