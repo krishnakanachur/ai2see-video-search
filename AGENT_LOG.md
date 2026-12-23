@@ -35,3 +35,28 @@ padding alone fixed Q08, and the likely cause is the bleachers being cropped out
 **Decision:** Keep multi-crop as the default. Padding alone fixes Q08 but breaks Q06, Q11 and Q13, so the tiles
 are needed. It costs about 7x index size and 5x indexing time, with no extra memory I could measure.
 I rewrote the cause in the README and kept my original prediction visible, marked as wrong.
+## Checkpoint 3 (NOT_FOUND)
+
+**Who did what (honest version)**
+- Claude wrote the first drafts of `reject.py`, `parts.py`, `diag.py`, `calib.py`, the `main.py` patch and `tests/test_reject.py`, and drafted the 8 fresh queries.
+- Srikrishna ran every script, pasted the outputs, labelled Q14-Q20 by looking at the frames, chose the options below, and made the commits.
+
+**Instruction -> check -> decision**
+1. Asked Claude what to do for "return nothing". I checked the plan against the brief (NOT_FOUND format, keep FOUND format, no rejecting everything, separate held-out check).
+2. Ran the three score-based signals. They overlapped, so a plain threshold was rejected.
+3. Labelled queries from the frames. Q15 looked unclear at first. I looked again and found the sign in V1, so I labelled it present. That showed the old answer was wrong.
+4. Ran colour-swap check: it failed on calibration (0.0242 vs 0.0238). Dropped.
+5. Ran clause-gap check: threshold from calibration failed on held-out (2 genuine lost, 0 absent caught). Claude had made splitter bugs that caused junk clauses. I decided to fix the splitter and validate on fresh queries instead of submitting with the rule off.
+6. Claude refit the threshold with a rule declared before the numbers. I froze 0.044 and committed it (3b9067e) before running the fresh queries.
+7. Checked the 4 absent fresh queries against the videos [keep or edit this line so it only says what you actually did]. Claude also sampled every 2 s and found no case of an absent one being present.
+8. Ran the fresh set once: 0/4 genuine lost, 2/4 absent caught. Passed the rule I had set, so the default is on. Did not retune afterwards.
+
+**Mistakes by the AI that I caught or had to fix**
+- The first clause splitter produced fake clauses and gave a misleading held-out result.
+- Early in this stage a score threshold was considered. The diagnostics showed it could not work.
+
+**Things I can explain myself**
+- Why CLIP scores cannot separate present from absent queries.
+- What a clause gap is and why only same-query comparisons are used.
+- Why the held-out test failed first and why a fresh set was used for the final check.
+- Why it catches only some absent queries.

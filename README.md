@@ -167,3 +167,61 @@ Run it with `python -m pytest -q tests` (4 tests pass). It tests the crop geomet
 - A finer grid (4x3) for tiny objects was not tried.
 - `--agg full` on the multi-crop index is only a quick ablation. I did not build a separate one-vector-per-frame
   padded index.
+
+  ## Checkpoint 3: when should search return nothing?
+
+### What changed
+`main.py search` now returns `{"id": "...", "status": "NOT_FOUND"}` when a query has no matching evidence. Genuine matches keep the original FOUND format. The rule is in `reject.py` and is on by default (`--reject off` disables it, `--reject_gap` changes the threshold). The previous system's answers are saved unchanged in `results/s3_before_answers.json`.
+
+### Why a score threshold does not work
+CLIP always returns a nearest frame. I checked three plain signals on the labelled queries: best score, best score minus the average frame score, and a z-score. All three overlap completely between genuine and absent queries (`results/s3_diag.json`). For example, the wrong answer to absent Q15 scored 0.278, higher than genuine Q05 at 0.2369. The z-score even points the wrong way, because it measures how well the whole scene fits, and an absent query that names a real scene fits well.
+
+### The rejection rule (clause consistency)
+A plausible-but-wrong query usually has each part present somewhere, but never together. For example "cyclist" exists in V2 and "gym floor" exists in V3. The rule:
+1. Cut the query into clauses (object and place phrases) with `clauses()` in `reject.py`.
+2. Score each clause on its own against every frame, using the same index.
+3. For each clause, gap = (best score of that clause in any video) minus (best score of that clause inside the video the whole query picked).
+4. Reject if the largest gap is above `REJECT_GAP = 0.044`.
+
+Only relative scores within the same query are compared, so the meaning of the raw CLIP scale never matters.
+
+### How it was selected (and what failed first)
+Labels (`results/s3_labels.json`) were made by looking at the frames: Q01-Q13 present, Q15 and Q17 present, Q14, Q16, Q18, Q19, Q20 absent. Q15 is present (a small white sign on a black stand at the bottom-left of V1), but the old system answered with a V4 frame. That is a retrieval failure, not a rejection case, and it is not counted as a genuine match lost.
+
+The calibration split was fixed before looking at any scores. I changed the split rule once, before seeing scores, because the first odd/even split put only one absent query in calibration.
+- Calibration: present Q01, Q03, Q05, Q07, Q09, Q11, Q13 and absent Q14, Q18, Q20.
+- Held-out: present Q02, Q04, Q06, Q08, Q10, Q12, Q15, Q17 and absent Q16, Q19.
+
+Attempt 1, colour-swap check: failed on calibration. Absent Q18 scored +0.0242 and genuine Q07 +0.0238, a gap of 0.0004, which is noise. Not shipped.
+
+Attempt 2, clause gap with threshold 0.037 chosen on calibration only: failed on held-out data. It rejected two genuine queries (Q04 at 0.0476, Q08 at 0.0376) and caught neither held-out absent query (Q16 0.0301, Q19 0.0170). Part of the cause was my clause splitter producing junk clauses ("a pink", "the", "light blue"). I fixed the splitter in a general way (drop clauses made only of articles, colour or size words) and added a test. I did not retune on the held-out result for that purpose. Instead I declared a refit rule first: maximise (absent caught minus 2 x genuine lost) over the 19 labelled queries. The result was any threshold between 0.0376 and 0.0510, and I took the midpoint, 0.044. This refit uses all 19 queries, so it is not an unbiased estimate.
+
+### Fresh validation (not used for tuning)
+The threshold and the labels were committed before the fresh queries were scored (commit 3b9067e). The 8 fresh queries (`queries_fresh.json`, labels in `results/s3_fresh_labels.json`) were drafted by Claude from frames I showed it, and checked against the footage: 4 genuine and 4 absent (object from one video placed in another).
+
+Result with the frozen rule (`results/s3_parts_fresh.json`):
+- Genuine: F1 0.0438, F3 0, F5 0, F7 0.0366. 0 of 4 rejected.
+- Absent: F2 0.1105 (caught), F8 0.0447 (caught), F4 0 (missed), F6 0.0288 (missed). 2 of 4 caught.
+
+The ship rule, declared in advance, was at most 1 genuine lost and at least 1 absent caught. It passed, so the rule stays on.
+
+### Before vs after, all 20 queries
+- Before (old system): all 20 returned FOUND. 14 of 15 present queries were right (Q15 wrong). 5 of 5 absent queries were false matches (Q14, Q16, Q18, Q19, Q20).
+- After (rule on, threshold 0.044): Q14 and Q20 are NOT_FOUND. The other 18 answers are unchanged.
+- False matches rejected: 2 of 5 (Q14, Q20).
+- Genuine matches lost: 0 of 14.
+- Still false matches: Q16 (yellow school bus), Q18 (yellow helmet), Q19 (sunglasses exchange).
+
+### Limits, stated plainly
+- It catches 4 of the 9 absent queries I have, counting fresh ones. It misses Q16, Q18, Q19, F4 and F6.
+- Why: when each part of the query exists in the winning video (a hallway, a table, a bike somewhere else in the same scene type), no clause disagrees, so there is nothing to reject on. The rule does not check whether a small detail like colour or an accessory really appears.
+- The fresh set is small (8). Two of them (F1 at 0.0438 and F8 at 0.0447) sit within 0.001 of the threshold, so a different threshold would flip them. Do not read this as an accuracy number.
+- Q15 is a retrieval failure that this checkpoint does not fix.
+- I did not reject everything. The rule leaves all 14 correct answers in place.
+
+### Cost
+With the rule on, mean warm latency is 70.3 ms/query. With `--reject off` it is 23.5 ms/query, and the answers are byte-identical to the Stage 2 results (`results/s3_after_reject_off.json` vs `results/s3_before_answers.json`). The extra ~47 ms is the clause scoring: each clause is embedded and scored against all frames. The index is unchanged, so index size and indexing time are the same as Stage 2.
+
+### Reproduce
+    python main.py search --index index_multicrop --queries queries_all.json --out results/s3_after_answers.json
+Expected: `2 NOT_FOUND` (Q14, Q20). Add `--reject off` for the previous behaviour.
