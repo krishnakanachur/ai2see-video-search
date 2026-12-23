@@ -25,7 +25,7 @@ Both runs used the same device, the same 24 queries, the same index and the same
 | | Baseline | Final |
 |---|---|---|
 | Indexed frames (vectors) | 480 (3,360) | same index |
-| Time to build the index | 200.33 s (197.38 s in a clean clone) | same index |
+| Time to build the index | 200.33 s (clean-clone rebuilds took 197.38 s and 248.97 s, so expect about 200-250 s) | same index |
 | Index on disk | 6,898,766 bytes | same index |
 | Cold start (process start to first answer) | 5.44 s | 5.12 s |
 | Model load inside cold start | 3.47 s | 2.96 s |
