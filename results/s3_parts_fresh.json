@@ -1,0 +1,124 @@
+[
+  {
+    "id": "F1",
+    "video": "V1",
+    "part_gap": 0.0438,
+    "worst_part": "a black wall-mounted screen",
+    "parts": [
+      "a black wall-mounted screen",
+      "a white scales symbol",
+      "the left wall",
+      "the waiting room"
+    ],
+    "gaps": [
+      0.0438,
+      0.0427,
+      0.0376,
+      0.0
+    ]
+  },
+  {
+    "id": "F2",
+    "video": "V2",
+    "part_gap": 0.1105,
+    "worst_part": "the red gym bleachers",
+    "parts": [
+      "a white bus",
+      "the red gym bleachers"
+    ],
+    "gaps": [
+      0.0,
+      0.1105
+    ]
+  },
+  {
+    "id": "F3",
+    "video": "V2",
+    "part_gap": 0.0,
+    "worst_part": "the grass",
+    "parts": [
+      "an orange construction lift",
+      "the grass",
+      "cars"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "F4",
+    "video": "V4",
+    "part_gap": 0.0,
+    "worst_part": "a bicycle down the locker-lined hallway",
+    "parts": [
+      "a bicycle down the locker-lined hallway"
+    ],
+    "gaps": [
+      0.0
+    ]
+  },
+  {
+    "id": "F5",
+    "video": "V3",
+    "part_gap": 0.0,
+    "worst_part": "the gym",
+    "parts": [
+      "a basketball backboard hanging from the ceiling above the stage",
+      "the gym"
+    ],
+    "gaps": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "F6",
+    "video": "V1",
+    "part_gap": 0.0288,
+    "worst_part": "an orange construction lift",
+    "parts": [
+      "an orange construction lift",
+      "the waiting room",
+      "the black benches"
+    ],
+    "gaps": [
+      0.0288,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "F7",
+    "video": "V4",
+    "part_gap": 0.0366,
+    "worst_part": "a black coat draped over a chair",
+    "parts": [
+      "a black coat draped over a chair",
+      "the end",
+      "the snack table",
+      "the hallway"
+    ],
+    "gaps": [
+      0.0366,
+      0.004,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "F8",
+    "video": "V3",
+    "part_gap": 0.0447,
+    "worst_part": "the waiting room",
+    "parts": [
+      "a basketball backboard hanging above the black benches",
+      "the waiting room"
+    ],
+    "gaps": [
+      0.0,
+      0.0447
+    ]
+  }
+]
