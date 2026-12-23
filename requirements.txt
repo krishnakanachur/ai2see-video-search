@@ -1,0 +1,5 @@
+numpy==2.5.5
+open_clip_torch==4.3.0
+opencv-python==5.1.0.95
+pillow==13.0.0
+torch==2.16.0
