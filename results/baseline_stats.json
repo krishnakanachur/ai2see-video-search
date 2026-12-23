@@ -1,0 +1,9 @@
+{
+  "model": "ViT-B-16-quickgelu",
+  "weights": "openai",
+  "device": "cpu",
+  "torch": "2.16.0",
+  "frames_processed": 480,
+  "index_size_bytes": 1000451,
+  "indexing_seconds": 39.0
+}

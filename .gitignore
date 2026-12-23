@@ -5,3 +5,4 @@ videos/
 index/
 __pycache__/
 .env
+index_*/
