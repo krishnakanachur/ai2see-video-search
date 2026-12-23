@@ -1,0 +1,318 @@
+[
+  {
+    "id": "Q01",
+    "video": "V1",
+    "part_gap": 0.017,
+    "worst_part": "several rows",
+    "parts": [
+      "the indoor waiting area",
+      "several rows",
+      "benches"
+    ],
+    "gaps": [
+      0.0011,
+      0.017,
+      0.0
+    ]
+  },
+  {
+    "id": "Q02",
+    "video": "V2",
+    "part_gap": 0.0,
+    "worst_part": "a parking lot",
+    "parts": [
+      "a large white bus",
+      "a parking lot"
+    ],
+    "gaps": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q03",
+    "video": "V2",
+    "part_gap": 0.0,
+    "worst_part": "cars",
+    "parts": [
+      "a bicycle",
+      "cars"
+    ],
+    "gaps": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q04",
+    "video": "V1",
+    "part_gap": 0.0292,
+    "worst_part": "a window",
+    "parts": [
+      "red bench",
+      "a window"
+    ],
+    "gaps": [
+      0.0,
+      0.0292
+    ]
+  },
+  {
+    "id": "Q05",
+    "video": "V2",
+    "part_gap": 0.0,
+    "worst_part": "the bus",
+    "parts": [
+      "a pedestrian",
+      "the bus",
+      "bicycle are gone"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q06",
+    "video": "V1",
+    "part_gap": 0.024,
+    "worst_part": "a camouflage-pattern backpack",
+    "parts": [
+      "a camouflage-pattern backpack",
+      "a black bench"
+    ],
+    "gaps": [
+      0.024,
+      0.0
+    ]
+  },
+  {
+    "id": "Q07",
+    "video": "V2",
+    "part_gap": 0.0113,
+    "worst_part": "grass",
+    "parts": [
+      "a small red fire hydrant",
+      "grass",
+      "a parking lot"
+    ],
+    "gaps": [
+      0.0,
+      0.0113,
+      0.0
+    ]
+  },
+  {
+    "id": "Q08",
+    "video": "V3",
+    "part_gap": 0.0376,
+    "worst_part": "the silver drink dispensers",
+    "parts": [
+      "the silver drink dispensers",
+      "a table",
+      "the gym bleachers"
+    ],
+    "gaps": [
+      0.0376,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q09",
+    "video": "V4",
+    "part_gap": 0.0095,
+    "worst_part": "a folding table",
+    "parts": [
+      "the orange snack packets",
+      "a folding table",
+      "lockers"
+    ],
+    "gaps": [
+      0.0,
+      0.0095,
+      0.0
+    ]
+  },
+  {
+    "id": "Q10",
+    "video": "V3",
+    "part_gap": 0.0,
+    "worst_part": "the wooden gym floor",
+    "parts": [
+      "a red top",
+      "the wooden gym floor",
+      "chairs"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q11",
+    "video": "V4",
+    "part_gap": 0.0223,
+    "worst_part": "the floor",
+    "parts": [
+      "a black jacket, green shoes",
+      "a high bun",
+      "a bag",
+      "the floor"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.0124,
+      0.0223
+    ]
+  },
+  {
+    "id": "Q12",
+    "video": "V3",
+    "part_gap": 0.0236,
+    "worst_part": "the drinks",
+    "parts": [
+      "the drinks",
+      "the table",
+      "the gym bleachers"
+    ],
+    "gaps": [
+      0.0236,
+      0.0012,
+      0.0
+    ]
+  },
+  {
+    "id": "Q13",
+    "video": "V4",
+    "part_gap": 0.0219,
+    "worst_part": "the chair",
+    "parts": [
+      "a blue shirt",
+      "the chair",
+      "the snack table"
+    ],
+    "gaps": [
+      0.0,
+      0.0219,
+      0.0
+    ]
+  },
+  {
+    "id": "Q14",
+    "video": "V3",
+    "part_gap": 0.0811,
+    "worst_part": "a cyclist",
+    "parts": [
+      "a cyclist",
+      "the wooden floor",
+      "the gym"
+    ],
+    "gaps": [
+      0.0811,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q15",
+    "video": "V4",
+    "part_gap": 0.0379,
+    "worst_part": "the waiting room",
+    "parts": [
+      "the small freestanding sign",
+      "a slim black pole",
+      "the pale wall",
+      "the waiting room"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.0,
+      0.0379
+    ]
+  },
+  {
+    "id": "Q16",
+    "video": "V2",
+    "part_gap": 0.0,
+    "worst_part": "cars",
+    "parts": [
+      "a bright yellow school bus",
+      "cars"
+    ],
+    "gaps": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q17",
+    "video": "V1",
+    "part_gap": 0.0355,
+    "worst_part": "a light top",
+    "parts": [
+      "a light-colored handbag",
+      "a black bench",
+      "a light top"
+    ],
+    "gaps": [
+      0.0021,
+      0.0,
+      0.0355
+    ]
+  },
+  {
+    "id": "Q18",
+    "video": "V4",
+    "part_gap": 0.0,
+    "worst_part": "the locker-lined hallway",
+    "parts": [
+      "the locker-lined hallway",
+      "a bright yellow motorcycle helmet"
+    ],
+    "gaps": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q19",
+    "video": "V4",
+    "part_gap": 0.017,
+    "worst_part": "the customer",
+    "parts": [
+      "an exchange",
+      "the snack table",
+      "the customer",
+      "dark sunglasses reaches",
+      "the seller"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.017,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q20",
+    "video": "V1",
+    "part_gap": 0.051,
+    "worst_part": "a red bicycle",
+    "parts": [
+      "a red bicycle",
+      "the pink bench",
+      "the waiting room"
+    ],
+    "gaps": [
+      0.051,
+      0.0062,
+      0.0
+    ]
+  }
+]

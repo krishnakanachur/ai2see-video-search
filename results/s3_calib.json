@@ -1,0 +1,142 @@
+[
+  {
+    "id": "Q01",
+    "best": 0.2795,
+    "contrast": 0.0369,
+    "swap_gain": null,
+    "swap_colour": null
+  },
+  {
+    "id": "Q02",
+    "best": 0.3147,
+    "contrast": 0.1087,
+    "swap_gain": -0.0026,
+    "swap_colour": "white->blue"
+  },
+  {
+    "id": "Q03",
+    "best": 0.3,
+    "contrast": 0.0779,
+    "swap_gain": null,
+    "swap_colour": null
+  },
+  {
+    "id": "Q04",
+    "best": 0.2659,
+    "contrast": 0.043,
+    "swap_gain": null,
+    "swap_colour": null
+  },
+  {
+    "id": "Q05",
+    "best": 0.2487,
+    "contrast": 0.0611,
+    "swap_gain": null,
+    "swap_colour": null
+  },
+  {
+    "id": "Q06",
+    "best": 0.3056,
+    "contrast": 0.0798,
+    "swap_gain": -0.0069,
+    "swap_colour": "black->gray"
+  },
+  {
+    "id": "Q07",
+    "best": 0.2569,
+    "contrast": 0.0767,
+    "swap_gain": 0.0238,
+    "swap_colour": "red->brown"
+  },
+  {
+    "id": "Q08",
+    "best": 0.2851,
+    "contrast": 0.0481,
+    "swap_gain": 0.026,
+    "swap_colour": "silver->orange"
+  },
+  {
+    "id": "Q09",
+    "best": 0.334,
+    "contrast": 0.0805,
+    "swap_gain": -0.0052,
+    "swap_colour": "orange->blue"
+  },
+  {
+    "id": "Q10",
+    "best": 0.3173,
+    "contrast": 0.0817,
+    "swap_gain": 0.0065,
+    "swap_colour": "red->white"
+  },
+  {
+    "id": "Q11",
+    "best": 0.2914,
+    "contrast": 0.0471,
+    "swap_gain": null,
+    "swap_colour": null
+  },
+  {
+    "id": "Q12",
+    "best": 0.306,
+    "contrast": 0.0572,
+    "swap_gain": -0.002,
+    "swap_colour": "blue->red"
+  },
+  {
+    "id": "Q13",
+    "best": 0.3191,
+    "contrast": 0.0612,
+    "swap_gain": 0.0079,
+    "swap_colour": "blue->orange"
+  },
+  {
+    "id": "Q14",
+    "best": 0.2972,
+    "contrast": 0.0617,
+    "swap_gain": null,
+    "swap_colour": null
+  },
+  {
+    "id": "Q15",
+    "best": 0.2778,
+    "contrast": 0.048,
+    "swap_gain": 0.009,
+    "swap_colour": "black->blue"
+  },
+  {
+    "id": "Q16",
+    "best": 0.2883,
+    "contrast": 0.0634,
+    "swap_gain": 0.0154,
+    "swap_colour": "yellow->brown"
+  },
+  {
+    "id": "Q17",
+    "best": 0.3086,
+    "contrast": 0.1039,
+    "swap_gain": -0.0087,
+    "swap_colour": "black->gray"
+  },
+  {
+    "id": "Q18",
+    "best": 0.3081,
+    "contrast": 0.0586,
+    "swap_gain": 0.0242,
+    "swap_colour": "yellow->purple"
+  },
+  {
+    "id": "Q19",
+    "best": 0.2858,
+    "contrast": 0.0569,
+    "swap_gain": null,
+    "swap_colour": null
+  },
+  {
+    "id": "Q20",
+    "best": 0.2617,
+    "contrast": 0.0452,
+    "swap_gain": null,
+    "swap_colour": null
+  }
+]

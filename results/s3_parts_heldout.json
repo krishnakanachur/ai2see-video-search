@@ -1,0 +1,166 @@
+[
+  {
+    "id": "Q02",
+    "video": "V2",
+    "part_gap": 0.0,
+    "worst_part": "a parking lot",
+    "parts": [
+      "a large white bus",
+      "a parking lot"
+    ],
+    "gaps": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q04",
+    "video": "V1",
+    "part_gap": 0.0476,
+    "worst_part": "a pink",
+    "parts": [
+      "a pink",
+      "red bench",
+      "a window"
+    ],
+    "gaps": [
+      0.0476,
+      0.0,
+      0.0292
+    ]
+  },
+  {
+    "id": "Q06",
+    "video": "V1",
+    "part_gap": 0.024,
+    "worst_part": "a camouflage-pattern backpack",
+    "parts": [
+      "a camouflage-pattern backpack",
+      "a black bench"
+    ],
+    "gaps": [
+      0.024,
+      0.0
+    ]
+  },
+  {
+    "id": "Q08",
+    "video": "V3",
+    "part_gap": 0.0376,
+    "worst_part": "the silver drink dispensers",
+    "parts": [
+      "the silver drink dispensers",
+      "a table",
+      "the gym bleachers"
+    ],
+    "gaps": [
+      0.0376,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q10",
+    "video": "V3",
+    "part_gap": 0.0,
+    "worst_part": "the wooden gym floor",
+    "parts": [
+      "a red top",
+      "the wooden gym floor",
+      "chairs"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "id": "Q12",
+    "video": "V3",
+    "part_gap": 0.0286,
+    "worst_part": "light blue",
+    "parts": [
+      "light blue",
+      "the drinks",
+      "the table",
+      "the gym bleachers"
+    ],
+    "gaps": [
+      0.0286,
+      0.0236,
+      0.0012,
+      0.0
+    ]
+  },
+  {
+    "id": "Q15",
+    "video": "V4",
+    "part_gap": 0.0379,
+    "worst_part": "the waiting room",
+    "parts": [
+      "the small freestanding sign",
+      "a slim black pole",
+      "the pale wall",
+      "the waiting room"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.0,
+      0.0379
+    ]
+  },
+  {
+    "id": "Q16",
+    "video": "V2",
+    "part_gap": 0.0301,
+    "worst_part": "the",
+    "parts": [
+      "a bright yellow school bus",
+      "the",
+      "cars"
+    ],
+    "gaps": [
+      0.0,
+      0.0301,
+      0.0
+    ]
+  },
+  {
+    "id": "Q17",
+    "video": "V1",
+    "part_gap": 0.0355,
+    "worst_part": "a light top",
+    "parts": [
+      "a light-colored handbag",
+      "a black bench",
+      "a light top"
+    ],
+    "gaps": [
+      0.0021,
+      0.0,
+      0.0355
+    ]
+  },
+  {
+    "id": "Q19",
+    "video": "V4",
+    "part_gap": 0.017,
+    "worst_part": "the customer",
+    "parts": [
+      "an exchange",
+      "the snack table",
+      "the customer",
+      "dark sunglasses reaches",
+      "the seller"
+    ],
+    "gaps": [
+      0.0,
+      0.0,
+      0.017,
+      0.0,
+      0.0
+    ]
+  }
+]
