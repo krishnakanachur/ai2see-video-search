@@ -1,8 +1,11 @@
+import time
+
+_T0 = time.perf_counter()  # process start: cold start is measured from here (before torch is imported)
+
 import argparse
 import json
 import resource
 import sys
-import time
 from pathlib import Path
 
 import cv2
@@ -13,6 +16,8 @@ from PIL import Image
 
 from crops import crop_boxes, letterbox_square
 from reject import REJECT_GAP, clauses, part_gap
+from temporal import best_ordered, parse_temporal
+from timing import latency_summary
 
 DEFAULT_MODEL, DEFAULT_PRETRAINED = "ViT-B-16-quickgelu", "openai"
 # Checkpoint 2 pipeline. "baseline" = Checkpoint 1 behaviour (one centre-cropped vector per frame).
@@ -92,6 +97,43 @@ def embed_text(model, tok, device, texts):
     e = model.encode_text(tok(texts).to(device))
     e = e / e.norm(dim=-1, keepdim=True)
     return e.float().cpu().numpy()
+
+
+@torch.no_grad()
+def embed_text_fast(model, tok, device, texts):
+    """Same vectors as embed_text, less work (Checkpoint 4). The tokenizer pads every text to 77 tokens. CLIP's text
+    tower is causal (a token only sees the tokens before it) and the sentence vector is read at the end-of-text token,
+    so the padding after it never changes the result. Here the padding is cut off at the longest real text."""
+    tokens = tok(texts).to(device)
+    needed = ("token_embedding", "positional_embedding", "transformer", "attn_mask", "ln_final", "text_projection")
+    if not all(hasattr(model, n) for n in needed) or getattr(model, "text_pool_type", "argmax") != "argmax":
+        return embed_text(model, tok, device, texts)  # another architecture: use the library's own encoder
+    eot = tokens.argmax(dim=-1)  # the end-of-text token has the largest id, so argmax finds it
+    n = int(eot.max()) + 1
+    tokens = tokens[:, :n]
+    cast = model.transformer.get_cast_dtype()
+    x = model.token_embedding(tokens).to(cast) + model.positional_embedding[:n].to(cast)
+    x = model.transformer(x, attn_mask=model.attn_mask[:n, :n])
+    x = model.ln_final(x)
+    x = x[torch.arange(x.shape[0], device=x.device), eot]
+    proj = model.text_projection
+    x = proj(x) if isinstance(proj, torch.nn.Linear) else x @ proj
+    x = x / x.norm(dim=-1, keepdim=True)
+    return x.float().cpu().numpy()
+
+
+def encode_texts(model, tok, device, groups, impl):
+    """groups: lists of texts. impl "baseline": one encoder call per group, padded to 77 tokens (Checkpoint 3
+    behaviour). impl "fast": every text of the query in ONE call, padding cut off. Returns one array per group."""
+    if impl == "baseline":
+        return [embed_text(model, tok, device, g) if g else np.zeros((0, 1), "float32") for g in groups]
+    flat = [t for g in groups for t in g]
+    e = embed_text_fast(model, tok, device, flat) if flat else np.zeros((0, 1), "float32")
+    out, i = [], 0
+    for g in groups:
+        out.append(e[i:i + len(g)])
+        i += len(g)
+    return out
 
 
 def index_video(model, preprocess, device, path, every_s, mode, cols, rows, overlap):
@@ -180,44 +222,122 @@ def ranked(fs, fc, frames, topk, min_gap):
 
 
 def cmd_search(a):
+    t = time.perf_counter()
     idx, meta, E, k = load_index(a.index)
-    vids = np.array([f["video_id"] for f in meta["frames"]])
+    index_load_s = time.perf_counter() - t
+    frames = meta["frames"]
+    vids = np.array([f["video_id"] for f in frames])
+    times = np.array([f["time_s"] for f in frames])
     device = pick_device()
+    t = time.perf_counter()
     model, _, tok = load_model(meta["model"], meta["pretrained"], device)
+    model_load_s = time.perf_counter() - t
     queries = json.loads(Path(a.queries).read_text())
-    embed_text(model, tok, device, ["warm up"])  # warm-up so latency is "warm"
-    answers, lat = [], []
-    for q in queries:
+    embed_text(model, tok, device, ["warm up"])  # first call is slower (library start-up work)
+
+    def run(q):
+        """One query, timed end to end: text encoding, frame scoring, order logic, NOT_FOUND check."""
         t0 = time.perf_counter()
-        t = embed_text(model, tok, device, [q["text"]])[0]
-        fs, _ = frame_scores(E, k, t, a.agg)
-        j = int(fs.argmax())  # single strongest frame
+        text = q["text"]
+        tq = parse_temporal(text) if a.temporal == "on" else None
+        parts = clauses(text) if a.reject == "on" else []
+        extra = ([tq.target, tq.anchor] if tq else []) + ["a photo of " + c for c in parts]
+        e_main, e_extra = encode_texts(model, tok, device, [[text], extra], a.impl)
+        t1 = time.perf_counter()
+        fs, _ = frame_scores(E, k, e_main[0], a.agg)
+        j, ev = int(fs.argmax()), {"id": q["id"]}  # single strongest frame
+        if tq:
+            tgt = frame_scores(E, k, e_extra[0], a.agg)[0]
+            anc = frame_scores(E, k, e_extra[1], a.agg)[0]
+            hit = best_ordered(tgt, anc, tq.relation, vids, times)
+            ev["temporal"] = {"target": tq.target, "anchor": tq.anchor, "relation": tq.relation,
+                              "whole_query_best": {"video_id": frames[j]["video_id"], "time_s": frames[j]["time_s"]}}
+            if hit:
+                j, ja, fused = hit
+                ev["temporal"].update(anchor_time_s=frames[ja]["time_s"], fused_score=round(fused, 4))
         rejected = False
-        if a.reject == "on":
-            parts = clauses(q["text"])
-            if parts:  # every part of the query must be best matched inside the video that won
-                cs = embed_text(model, tok, device, ["a photo of " + c for c in parts])
-                gap, _ = part_gap([frame_scores(E, k, c, a.agg)[0] for c in cs], vids, vids[j])
-                rejected = gap > a.reject_gap
-        lat.append((time.perf_counter() - t0) * 1000)
-        fr = meta["frames"][j]
+        if parts:  # every part of the query must be best matched inside the video that won
+            cs = e_extra[2 if tq else 0:]
+            gap, _ = part_gap([frame_scores(E, k, c, a.agg)[0] for c in cs], vids, vids[j])
+            rejected = gap > a.reject_gap
+            ev["clause_gap"] = round(float(gap), 4)
+        ms, ms_text = (time.perf_counter() - t0) * 1000, (t1 - t0) * 1000
+        fr = frames[j]
         if rejected:
-            answers.append({"id": q["id"], "status": "NOT_FOUND"})
+            ans = {"id": q["id"], "status": "NOT_FOUND"}
         else:
-            answers.append({"id": q["id"], "status": "FOUND", "video_id": fr["video_id"],
-                            "time_s": fr["time_s"], "score": round(float(fs[j]), 4)})
+            ans = {"id": q["id"], "status": "FOUND", "video_id": fr["video_id"],
+                   "time_s": fr["time_s"], "score": round(float(fs[j]), 4)}
+        ev["answer"] = ans
+        return ans, ev, ms, ms_text
+
+    # --passes N (N > 1): one untimed warm-up pass over the whole list, then N timed passes.
+    # Default (--passes 1): a single pass, which is what the graded run does.
+    total = 1 if a.passes <= 1 else a.passes + 1
+    warm_ms, warm_text, per_pass, warmup_ms = [], [], [], []
+    cold_start_s = first_query_ms = None
+    for p in range(total):
+        pass_ms, answers, evidence = [], [], []
+        for q in queries:
+            ans, ev, ms, ms_text = run(q)
+            if cold_start_s is None:
+                cold_start_s, first_query_ms = time.perf_counter() - _T0, ms
+            answers.append(ans)
+            evidence.append(ev)
+            pass_ms.append(ms)
+            if total == 1 or p > 0:
+                warm_text.append(ms_text)
+        if total > 1 and p == 0:
+            warmup_ms = pass_ms
+        else:
+            warm_ms += pass_ms
+            per_pass.append(round(float(np.mean(pass_ms)), 2))
     Path(a.out).write_text(json.dumps(answers, indent=2))
+    if a.evidence:
+        Path(a.evidence).write_text(json.dumps(evidence, indent=2))
+    summ = latency_summary(warm_ms)
+    not_found = sum(x["status"] == "NOT_FOUND" for x in answers)
+    stats = {
+        "impl": a.impl, "temporal": a.temporal, "reject": a.reject, "device": device, "torch": torch.__version__,
+        "queries": len(queries), "timed_passes": len(per_pass), "timed_queries": summ["n"], "not_found": not_found,
+        "index_frames": len(frames), "index_vectors": int(len(E)),
+        "index_size_bytes": sum(f.stat().st_size for f in idx.glob("*") if f.is_file() and f.name != "search_stats.json"),
+        "cold_start_s": round(cold_start_s, 2), "index_load_s": round(index_load_s, 3),
+        "model_load_s": round(model_load_s, 2), "first_query_ms": round(first_query_ms, 1),
+        "warmup_pass_ms_mean": round(float(np.mean(warmup_ms)), 2) if warmup_ms else None,
+        "warm_ms": summ, "per_pass_mean_ms": per_pass,
+        "mean_ms_text_encoding": round(float(np.mean(warm_text)), 2),
+        "mean_ms_scoring_and_rules": round(summ["mean"] - float(np.mean(warm_text)), 2),
+        "warm_latency_ms_mean": summ["mean"], "warm_latency_ms_max": summ["max"],
+        "peak_rss_mb": peak_rss_mb(),
+        "caching": "none: no answer or text-embedding cache, every query is re-encoded in every pass; the index and "
+                   "model stay in memory for the whole run; the OS file cache holds the weights and index after the "
+                   "first run, so cold start here is a fresh process, not a reboot"}
     try:
-        (idx / "search_stats.json").write_text(json.dumps({
-            "queries": len(queries), "device": device, "reject": a.reject,
-            "not_found": sum(x["status"] == "NOT_FOUND" for x in answers),
-            "warm_latency_ms_mean": round(float(np.mean(lat)), 2),
-            "warm_latency_ms_max": round(float(np.max(lat)), 2),
-            "peak_rss_mb": peak_rss_mb()}, indent=2))
+        Path(a.stats or idx / "search_stats.json").write_text(json.dumps(stats, indent=2))
     except OSError:
         pass
-    print(f"wrote {a.out}; {sum(x['status'] == 'NOT_FOUND' for x in answers)} NOT_FOUND; "
-          f"mean warm latency {np.mean(lat):.1f} ms/query")
+    print(f"wrote {a.out}; {not_found} NOT_FOUND; warm latency mean {summ['mean']:.1f} / median {summ['median']:.1f} / "
+          f"p95 {summ['p95']:.1f} ms/query over {summ['n']} queries (impl {a.impl}, cold start {cold_start_s:.1f} s)")
+
+
+def cmd_check(a):
+    """Not part of the graded interface: is each answer inside my labelled window? Truth: {"Q22":[{"video_id":..}]}."""
+    truth = json.loads(Path(a.truth).read_text())
+    answers = {x["id"]: x for x in json.loads(Path(a.answers).read_text())}
+    hits, rows = 0, []
+    for qid, windows in truth.items():
+        ans = answers.get(qid)
+        if ans is None or ans.get("status") != "FOUND":
+            rows.append((qid, "NOT_FOUND" if ans else "missing", ""))
+            continue
+        ok = any(ans["video_id"] == w["video_id"] and w["start"] - a.slack <= ans["time_s"] <= w["end"] + a.slack
+                 for w in windows)
+        hits += ok
+        rows.append((qid, "hit" if ok else "MISS", f'{ans["video_id"]} @ {ans["time_s"]}s'))
+    for r in rows:
+        print(f"{r[0]:5} {r[1]:9} {r[2]}")
+    print(f"{hits}/{len(rows)} inside the labelled window (slack {a.slack}s)")
 
 
 def cmd_rank(a):
@@ -345,6 +465,12 @@ def main():
     s.add_argument("--agg", choices=["max", "full"], default="max")
     s.add_argument("--reject", choices=["on", "off"], default="on", help="NOT_FOUND rule (Checkpoint 3)")
     s.add_argument("--reject_gap", type=float, default=REJECT_GAP)
+    s.add_argument("--temporal", choices=["on", "off"], default="on", help="before/after queries (Checkpoint 4)")
+    s.add_argument("--impl", choices=["fast", "baseline"], default="fast",
+                   help="text encoding: fast (Checkpoint 4) or baseline (Checkpoint 3 path, kept for the comparison)")
+    s.add_argument("--passes", type=int, default=1, help="N>1: one untimed warm-up pass, then N timed passes")
+    s.add_argument("--stats", help="where to write the timing json (default: <index>/search_stats.json)")
+    s.add_argument("--evidence", help="optional: per-query evidence (order logic, clause gap) as json")
     s.set_defaults(fn=cmd_search)
 
     r = sub.add_parser("rank")
@@ -370,6 +496,12 @@ def main():
     m.add_argument("--outdir", required=True)
     m.add_argument("--topk", type=int, default=3)
     m.set_defaults(fn=cmd_compare)
+
+    k = sub.add_parser("check")
+    k.add_argument("--answers", required=True)
+    k.add_argument("--truth", required=True)
+    k.add_argument("--slack", type=float, default=0.5)
+    k.set_defaults(fn=cmd_check)
 
     e = sub.add_parser("eval")
     e.add_argument("--truth", required=True)

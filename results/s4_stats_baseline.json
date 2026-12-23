@@ -1,0 +1,37 @@
+{
+  "impl": "baseline",
+  "temporal": "on",
+  "reject": "on",
+  "device": "cpu",
+  "torch": "2.16.0",
+  "queries": 24,
+  "timed_passes": 3,
+  "timed_queries": 72,
+  "not_found": 2,
+  "index_frames": 480,
+  "index_vectors": 3360,
+  "index_size_bytes": 6899043,
+  "cold_start_s": 5.44,
+  "index_load_s": 0.003,
+  "model_load_s": 3.47,
+  "first_query_ms": 63.7,
+  "warmup_pass_ms_mean": 64.89,
+  "warm_ms": {
+    "n": 72,
+    "mean": 69.02,
+    "median": 66.13,
+    "p95": 98.29,
+    "max": 132.33
+  },
+  "per_pass_mean_ms": [
+    65.6,
+    66.41,
+    75.06
+  ],
+  "mean_ms_text_encoding": 68.34,
+  "mean_ms_scoring_and_rules": 0.68,
+  "warm_latency_ms_mean": 69.02,
+  "warm_latency_ms_max": 132.33,
+  "peak_rss_mb": 1496.3,
+  "caching": "none: no answer or text-embedding cache, every query is re-encoded in every pass; the index and model stay in memory for the whole run; the OS file cache holds the weights and index after the first run, so cold start here is a fresh process, not a reboot"
+}

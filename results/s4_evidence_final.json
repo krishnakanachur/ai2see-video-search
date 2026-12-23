@@ -1,0 +1,304 @@
+[
+  {
+    "id": "Q01",
+    "clause_gap": 0.017,
+    "answer": {
+      "id": "Q01",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 1.5,
+      "score": 0.2795
+    }
+  },
+  {
+    "id": "Q02",
+    "clause_gap": 0.0,
+    "answer": {
+      "id": "Q02",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 16.0,
+      "score": 0.3147
+    }
+  },
+  {
+    "id": "Q03",
+    "clause_gap": 0.0,
+    "answer": {
+      "id": "Q03",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 32.5,
+      "score": 0.3
+    }
+  },
+  {
+    "id": "Q04",
+    "clause_gap": 0.0292,
+    "answer": {
+      "id": "Q04",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 7.0,
+      "score": 0.2659
+    }
+  },
+  {
+    "id": "Q05",
+    "temporal": {
+      "target": "a pedestrian walking left across the foreground",
+      "anchor": "the bus and bicycle are gone",
+      "relation": "after",
+      "whole_query_best": {
+        "video_id": "V2",
+        "time_s": 51.5
+      },
+      "anchor_time_s": 14.0,
+      "fused_score": 0.5613
+    },
+    "clause_gap": 0.0,
+    "answer": {
+      "id": "Q05",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 57.5,
+      "score": 0.248
+    }
+  },
+  {
+    "id": "Q06",
+    "clause_gap": 0.024,
+    "answer": {
+      "id": "Q06",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 1.5,
+      "score": 0.3056
+    }
+  },
+  {
+    "id": "Q07",
+    "clause_gap": 0.0113,
+    "answer": {
+      "id": "Q07",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 44.5,
+      "score": 0.2569
+    }
+  },
+  {
+    "id": "Q08",
+    "clause_gap": 0.0376,
+    "answer": {
+      "id": "Q08",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 3.5,
+      "score": 0.2851
+    }
+  },
+  {
+    "id": "Q09",
+    "clause_gap": 0.0095,
+    "answer": {
+      "id": "Q09",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 53.0,
+      "score": 0.334
+    }
+  },
+  {
+    "id": "Q10",
+    "clause_gap": 0.0,
+    "answer": {
+      "id": "Q10",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 6.0,
+      "score": 0.3173
+    }
+  },
+  {
+    "id": "Q11",
+    "clause_gap": 0.0223,
+    "answer": {
+      "id": "Q11",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 55.5,
+      "score": 0.2914
+    }
+  },
+  {
+    "id": "Q12",
+    "clause_gap": 0.0236,
+    "answer": {
+      "id": "Q12",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 41.0,
+      "score": 0.306
+    }
+  },
+  {
+    "id": "Q13",
+    "clause_gap": 0.0219,
+    "answer": {
+      "id": "Q13",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 49.0,
+      "score": 0.3191
+    }
+  },
+  {
+    "id": "Q14",
+    "clause_gap": 0.0811,
+    "answer": {
+      "id": "Q14",
+      "status": "NOT_FOUND"
+    }
+  },
+  {
+    "id": "Q15",
+    "clause_gap": 0.0379,
+    "answer": {
+      "id": "Q15",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 30.0,
+      "score": 0.2778
+    }
+  },
+  {
+    "id": "Q16",
+    "clause_gap": 0.0,
+    "answer": {
+      "id": "Q16",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 21.0,
+      "score": 0.2883
+    }
+  },
+  {
+    "id": "Q17",
+    "clause_gap": 0.0355,
+    "answer": {
+      "id": "Q17",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 49.0,
+      "score": 0.3086
+    }
+  },
+  {
+    "id": "Q18",
+    "clause_gap": 0.0,
+    "answer": {
+      "id": "Q18",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 56.5,
+      "score": 0.3081
+    }
+  },
+  {
+    "id": "Q19",
+    "clause_gap": 0.017,
+    "answer": {
+      "id": "Q19",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 12.5,
+      "score": 0.2858
+    }
+  },
+  {
+    "id": "Q20",
+    "clause_gap": 0.051,
+    "answer": {
+      "id": "Q20",
+      "status": "NOT_FOUND"
+    }
+  },
+  {
+    "id": "Q21",
+    "clause_gap": 0.0308,
+    "answer": {
+      "id": "Q21",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 49.0,
+      "score": 0.3166
+    }
+  },
+  {
+    "id": "Q22",
+    "temporal": {
+      "target": "the bus crossing in front of the orange lift",
+      "anchor": "the cyclist appears",
+      "relation": "before",
+      "whole_query_best": {
+        "video_id": "V2",
+        "time_s": 14.0
+      },
+      "anchor_time_s": 32.5,
+      "fused_score": 0.5823
+    },
+    "clause_gap": 0.0,
+    "answer": {
+      "id": "Q22",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 14.0,
+      "score": 0.273
+    }
+  },
+  {
+    "id": "Q23",
+    "temporal": {
+      "target": "the customer upright again with the bag on their shoulder at the snack table",
+      "anchor": "bending down over a black bag",
+      "relation": "after",
+      "whole_query_best": {
+        "video_id": "V4",
+        "time_s": 27.0
+      },
+      "anchor_time_s": 34.0,
+      "fused_score": 0.5785
+    },
+    "clause_gap": 0.016,
+    "answer": {
+      "id": "Q23",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 44.5,
+      "score": 0.2796
+    }
+  },
+  {
+    "id": "Q24",
+    "temporal": {
+      "target": "the dark-clothed person walking left across the open gym floor toward the drinks table",
+      "anchor": "someone in light blue has arrived at the drinks table",
+      "relation": "after",
+      "whole_query_best": {
+        "video_id": "V3",
+        "time_s": 34.5
+      },
+      "anchor_time_s": 32.0,
+      "fused_score": 0.5743
+    },
+    "clause_gap": 0.0183,
+    "answer": {
+      "id": "Q24",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 34.5,
+      "score": 0.3028
+    }
+  }
+]

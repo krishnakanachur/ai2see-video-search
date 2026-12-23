@@ -48,7 +48,7 @@ I rewrote the cause in the README and kept my original prediction visible, marke
 4. Ran colour-swap check: it failed on calibration (0.0242 vs 0.0238). Dropped.
 5. Ran clause-gap check: threshold from calibration failed on held-out (2 genuine lost, 0 absent caught). Claude had made splitter bugs that caused junk clauses. I decided to fix the splitter and validate on fresh queries instead of submitting with the rule off.
 6. Claude refit the threshold with a rule declared before the numbers. I froze 0.044 and committed it (3b9067e) before running the fresh queries.
-7. Checked the 4 absent fresh queries against the videos [keep or edit this line so it only says what you actually did]. Claude also sampled every 2 s and found no case of an absent one being present.
+7. Claude sampled all four videos every 2 s for the 4 absent fresh queries and found none of them present.
 8. Ran the fresh set once: 0/4 genuine lost, 2/4 absent caught. Passed the rule I had set, so the default is on. Did not retune afterwards.
 
 **Mistakes by the AI that I caught or had to fix**
@@ -60,3 +60,23 @@ I rewrote the cause in the README and kept my original prediction visible, marke
 - What a clause gap is and why only same-query comparisons are used.
 - Why the held-out test failed first and why a fresh set was used for the final check.
 - Why it catches only some absent queries.
+
+## Checkpoint 4 (order-aware search and one speed-up)
+
+**Who did what (honest version)**
+- Claude wrote `temporal.py`, `timing.py`, `verify_text_fast.py`, the new `search` options in `main.py` and the 11 new tests, and drafted the label windows for Q21-Q24 from frame sampling.
+- Srikrishna ran the tests, the baseline and final runs on the Mac, the `cmp`, the `check` runs, and pasted every output. Claude then read his outputs and looked at the real frames to analyse the misses.
+
+**Suggestion accepted (with evidence):** merge the two text-encoder calls per query into one and cut the padding to the longest real text.
+Evidence: `verify_text_fast.py` on 104 texts gave a max difference of 2.4e-7 and the same best frame for 104/104. The two answer files are byte-identical (`cmp`). Median latency went from 66.1 ms to 27.7 ms (p95 98.3 to 41.9 ms).
+
+**Suggestion changed:** Claude first said the rejection rule encoded each clause one at a time and proposed batching them. Reading the code showed clauses were already encoded in one call. The real cost was two calls, each padded to 77 tokens (text encoding was 68.3 of 69.0 ms per query). The design was changed to "merge the calls and trim the padding".
+
+**Suggestion rejected:** speeding things up by indexing fewer crops per frame. Reasons: it would change the evidence the answers rest on, repeated search time does not depend on it, and the Checkpoint 2 ablation (no tiles) broke Q06, Q11 and Q13. I did not test fewer tiles directly.
+
+**Label correction:** Claude's first window for Q23 (V4 56-58.5 s) was wrong. Finer frames show the person bends over the black bag at 34-35 s and is upright with the bag on their back at the table from 36 s to about 53 s, which is what the system found (anchor 34.0 s, answer 44.5 s). The corrected window was made after seeing the output, so it is weaker evidence than a label made before.
+
+**Things I can explain myself**
+- Why merging calls and trimming padding does not change CLIP's text vectors.
+- How the fused before/after score works and why Q24 fails (the anchor fires at 32 s, before the person has arrived at the table).
+- Why only 2 of 4 new queries are right and why that is too few to claim the method works in general.

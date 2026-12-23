@@ -32,38 +32,29 @@ The `sheet` command is my extra, for the contact sheet. `answers.json` and
   CLIP scores are small (mine are about 0.2-0.3), so only compare them against
   each other, not against a fixed idea of what is a good match.
 
-## Numbers (from index/stats.json and index/search_stats.json)
+## Numbers (frozen Checkpoint 1 baseline, `results/baseline_stats.json` and `results/baseline_search_stats.json`)
+The two-video numbers from the first submission were not saved, so these come from re-running the frozen baseline on all four videos.
 | Item | Value |
 |---|---|
 | Model / weights | ViT-B-16-quickgelu / openai |
 | Device | cpu (MacBook Air) |
-| Frames processed | [240] |
-| Index size | [~500 KB] |
-| Indexing time | [X s] |
-| Warm query latency | [X ms per query, mean] |
+| Frames processed | 480 (4 videos x 120) |
+| Index size | 1,000,451 bytes |
+| Indexing time | 39.0 s |
+| Warm query latency | 22.53 ms per query, mean over 13 queries |
 
 ## Contact sheet
 `contact_sheet.jpg` shows the best frame for each query, with the query ID,
 video, timestamp and score. By eye, Q01 to Q04 show what was asked for.
 
-## One weak result: Q05
+## Q05: the order query
 Query: "a pedestrian walking left across the foreground after the bus and bicycle are gone."
-CLIP returned V2 at 34.0 s, the same frame as Q03, where the cyclist is still
-clearly visible. The score was the lowest of the five (0.208).
-
-My explanation: CLIP compares one frame with one sentence. It cannot understand
-"after" or "are gone", and since the sentence mentions a bus and a bicycle, it
-ranks the frame that contains the bicycle highest.
-
-How I tested it: I searched again with only "A pedestrian walking left across
-the foreground." Result: [video, time, score]. [If it moved to a later moment
-without the bicycle, the explanation is supported. If it stayed on the same
-frame, the explanation is not enough and the problem is the pedestrian being
-small or hard to see.]
+Correction: the first version of this README said Q05 returned V2 at 34.0 s with a score of 0.208 (the bicycle frame). That was the result of my very first run, before I switched to the `ViT-B-16-quickgelu` model (see AGENT_LOG.md). I never updated the text, so it did not match the submitted `answers.json`, which has Q05 at V2 56.0 s, score 0.2369, a pedestrian walking, inside my labelled window.
+Why it is still a weak spot: CLIP compares one frame with one sentence. It cannot read "after" or "are gone". When I removed the "after ... are gone" part, the answer moved only one second, so the order wording had almost no effect on the result. Checkpoint 4 adds an order-aware step for this kind of query.
 
 ## Limits
 - Whole-frame matching only, so small objects can be missed.
-- No notion of time or order between frames.
+- No notion of time or order between frames (Checkpoint 1 only; see Checkpoint 4).
 - It always returns an answer, even if nothing matches.
 
 ## Credits
@@ -225,3 +216,30 @@ With the rule on, mean warm latency is 70.3 ms/query. With `--reject off` it is 
 ### Reproduce
     python main.py search --index index_multicrop --queries queries_all.json --out results/s3_after_answers.json
 Expected: `2 NOT_FOUND` (Q14, Q20). Add `--reject off` for the previous behaviour.
+
+## Checkpoint 4: order-aware search and one measured speed-up
+
+Full numbers, trade-offs and two failure analyses are in `REPORT.md`. All 24 public queries are in `queries_all.json` and `answers.json`.
+
+### What changed
+- `temporal.py`: a query like "After X, show Y" or "Show Y, before X" is split into the event whose time is wanted (target) and an anchor event. For each video, a frame's fused score is its target score plus the best anchor score strictly earlier ("after") or strictly later ("before"). The answer is the target frame, so the returned time is the requested event. There are no thresholds. Only "before" and "after" are handled; "then", "while", "until" fall back to the old whole-query search. `--temporal off` turns it off.
+- The bottleneck I picked is repeated search, and within it the text encoding (68.3 of 69.0 ms per query in the baseline). The old path ran the text encoder twice per query, each padded to 77 tokens. `embed_text_fast` puts all of a query's texts in one call and cuts the padding at the longest real text. CLIP's text tower is causal and reads the end-of-text token, so this gives the same vectors (max difference 2.4e-7, same best frame for 104 of 104 texts, `verify_text_fast.py`). `--impl baseline` keeps the old path for the comparison.
+- The two graded commands and their defaults are unchanged. New options (all with defaults): `--temporal`, `--impl`, `--passes`, `--stats`, `--evidence`. New command `check` compares answers with labelled windows.
+
+### Results
+| | Baseline impl | Final impl |
+|---|---|---|
+| Warm median / p95 (72 timed queries) | 66.1 / 98.3 ms | 27.7 / 41.9 ms |
+| Answers | byte-identical (`cmp`) | |
+| Q21-Q24 inside labelled window | 2/4 with order logic, 1/4 with `--temporal off` | |
+
+Q21 and Q23 are right. Q22 is 2 s early (the bus is just entering the frame). Q24 is wrong. Q01-Q20 are unchanged, except Q05 (51.5 s to 57.5 s, both inside its labelled windows). The Q23 label was wrong at first (I put it at 56-58.5 s) and was corrected after looking at finer frames, which also supports the answer: I treat that as weaker evidence than a label made beforehand.
+
+### Reproduce
+    python -m pytest -q tests
+    python main.py index --videos videos --out index_multicrop
+    python main.py search --index index_multicrop --queries queries_all.json --out answers.json
+    python main.py search --index index_multicrop --queries queries_all.json --out results/s4_answers_baseline.json --impl baseline --passes 3 --stats results/s4_stats_baseline.json
+    python main.py search --index index_multicrop --queries queries_all.json --out results/s4_answers_final.json --impl fast --passes 3 --stats results/s4_stats_final.json
+    cmp results/s4_answers_baseline.json results/s4_answers_final.json
+(The README graded commands use `--out index`; the extra runs above use `index_multicrop`, built by the second line.)

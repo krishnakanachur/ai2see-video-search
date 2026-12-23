@@ -12,3 +12,12 @@
 - Saved previous results unchanged in `results/s3_before_*`.
 - Threshold 0.044, frozen at commit 3b9067e before fresh validation.
 - Result on 20 queries: 2 of 5 absent queries rejected (Q14, Q20), 0 of 14 genuine lost.
+
+## Checkpoint 4
+- Added `temporal.py` (before/after order-aware search), `timing.py`, `verify_text_fast.py`, tests for both, and `check`.
+- `search` gained `--temporal`, `--impl`, `--passes`, `--stats`, `--evidence`. Defaults keep the two graded commands unchanged.
+- Faster text encoding (`embed_text_fast`): median warm latency 66.1 ms to 27.7 ms, answers identical.
+- `queries_all.json` and `answers.json` now hold all 24 public queries.
+- Fixed the Checkpoint 1 README: removed unfilled placeholders and the Q05 text that did not match `answers.json`.
+- Q05 now goes through the order logic (51.5 s to 57.5 s, both inside its labelled windows). Q01-Q20 are otherwise unchanged.
+
